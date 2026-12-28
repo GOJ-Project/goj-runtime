@@ -14,11 +14,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--language", required=True, choices=languages.keys())
     parser.add_argument("--filename", required=True)
+    parser.add_argument("--source", required=True)
     args = parser.parse_args()
 
     app = App(
         language=languages[args.language],
         filename=args.filename,
+        source=args.source,
     )
     app.run()
 

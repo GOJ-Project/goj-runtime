@@ -1,3 +1,4 @@
+import base64
 import os
 import subprocess
 import sys
@@ -20,16 +21,30 @@ class App:
         self,
         language: Language,
         filename: str,
+        source: str,
     ):
         self.language = language
         self.filename = filename
+        self.source = source
+
+    def _write_program(self) -> None:
+        converted = base64.b64decode(self.source)
+
+        with open(self.filename, "wb") as f:
+            f.write(converted)
 
     def _compile_program(self) -> None:
         compile_command = self.language.getCompileCommand(self.filename)
         if compile_command:
-            subprocess.Popen(
+            process = subprocess.Popen(
                 compile_command, stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL
             )
+
+            status = process.wait()
+
+            # TODO: better error handling
+            if status != 0:
+                raise Exception("Failed to compile program")
 
     def _profile_and_run(self) -> None:
         command = self.language.getCommand(self.filename)
@@ -41,10 +56,11 @@ class App:
 
         print(memory_usage_mb)
 
-        exit(status)
+        sys.exit(os.waitstatus_to_exitcode(status))
 
     def run(self) -> None:
-        # compile the program
+        self._write_program()
+
         self._compile_program()
 
         self._profile_and_run()

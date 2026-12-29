@@ -54,7 +54,12 @@ class App:
 
         memory_usage_mb = convert_rusage_maxrss_mb(rusage.ru_maxrss)
 
-        print(memory_usage_mb)
+        # TODO: HACK: Here, a newline is printed right before just in case the program does not
+        # terminate in a newline. Since the goj-grader strips trailing/leading whitespace
+        # with .strip(), it shouldn't be too much of an issue to introduce an extra newline
+        # in the case that the program DOES terminate with a newline. A better solution
+        # should probably be implemented.
+        print(f"\n{memory_usage_mb}")
 
         sys.exit(os.waitstatus_to_exitcode(status))
 
